@@ -5,6 +5,13 @@
 {% block titre %}Blog{% endblock %}
 {% block contenu %}
 <h1>Blog</h1>
+<form class="en-ligne" method="get" action="{{ url_for('pages.blog') }}">
+  <input type="search" name="q" placeholder="Rechercher un article..." value="{{ q or '' }}">
+  <button class="bouton" type="submit">Rechercher</button>
+  {% if q %}
+    <a href="{{ url_for('pages.blog') }}">Réinitialiser</a>
+  {% endif %}
+</form>
 {% for article in articles %}
 <article class="extrait">
   <h2><a href="{{ url_for('pages.article', slug=article.slug) }}">{{ article.titre }}</a></h2>
@@ -12,7 +19,7 @@
   <p>{{ article.contenu | resume }}</p>
 </article>
 {% else %}
-<p>Aucun article publié pour l'instant.</p>
+  <p>{% if q %}Aucun article trouvé pour « {{ q }} ».{% else %}Aucun article publié pour le moment.{% endif %}</p>
 {% endfor %}
 
 {% if pagination.nb_pages > 1 %}

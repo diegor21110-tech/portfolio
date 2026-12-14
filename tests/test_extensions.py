@@ -53,3 +53,22 @@ def test_creer_modifier_supprimer_projet(client):
     rep_suppr = client.post("/admin/projets/1/supprimer")
     assert rep_suppr.status_code == 302
     assert "Projet Modifié" not in client.get("/projets").get_data(as_text=True)
+
+import db
+
+
+def test_recherche_blog(client):
+    articles = db.lister_articles()
+    assert len(articles) > 0
+    titre_cible = articles[0]["titre"]
+    mot_cle = max(titre_cible.split(), key=len)
+
+    # 1. Recherche d'un article publié existant
+    rep_trouve = client.get(f"/blog?q={mot_cle}")
+    assert rep_trouve.status_code == 200
+    assert titre_cible in rep_trouve.get_data(as_text=True)
+
+    # 2. Recherche sans résultat
+    rep_vide = client.get("/blog?q=motcleinexistant123")
+    assert rep_vide.status_code == 200
+    assert "Aucun article" in rep_vide.get_data(as_text=True)

@@ -58,10 +58,19 @@ def projet(slug):
 @pages.route("/blog")
 def blog():
     page = request.args.get("page", 1, type=int)
+    q = request.args.get("q", "").strip()
     par_page = current_app.config["ARTICLES_PAR_PAGE"]
-    pagination = paginer(db.compter_articles(), page, par_page)
-    articles = db.lister_articles(limite=par_page, decalage=pagination["decalage"])
-    return render_template("blog.html", articles=articles, pagination=pagination)
+
+    if q:
+        resultats = db.rechercher_articles(q)
+        pagination = paginer(len(resultats), page, par_page)
+        decalage = pagination["decalage"]
+        articles = resultats[decalage : decalage + par_page]
+    else:
+        pagination = paginer(db.compter_articles(), page, par_page)
+        articles = db.lister_articles(limite=par_page, decalage=pagination["decalage"])
+
+    return render_template("blog.html", articles=articles, pagination=pagination, q=q)
 
 
 @pages.route("/blog/<slug>")

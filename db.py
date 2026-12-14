@@ -327,3 +327,13 @@ def supprimer_projet(id_projet):
     """Supprime un projet par son id et renvoie True s'il existait."""
     curseur = executer("DELETE FROM projets WHERE id = ?", (id_projet,))
     return curseur.rowcount > 0
+
+def rechercher_articles(motif):
+    """Renvoie les articles publiés dont le titre ou le contenu contient motif."""
+    joker = f"%{motif}%"
+    return requete(
+        """SELECT * FROM articles
+           WHERE publie = 1 AND (titre LIKE ? OR contenu LIKE ?)
+           ORDER BY cree_le DESC""",
+        (joker, joker),
+    )
