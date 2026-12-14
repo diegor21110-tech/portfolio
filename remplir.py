@@ -94,8 +94,6 @@ ARTICLES = [
      "; de l'autre, on apprend à gérer les contraintes réelles d'une affaire : analyse de CCTP, tracé "
      "de réseaux CVC et plomberie, métrés, chiffrage et échanges avec les équipes "
      "techniques.", 1, "2026-10-27 09:15"),
-    ("Brouillon : mon stage", "brouillon-stage",
-     "Article pas encore terminé.", 0, "2026-11-02 10:00"),
 ]
 
 
