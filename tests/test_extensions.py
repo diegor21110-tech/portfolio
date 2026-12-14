@@ -72,3 +72,27 @@ def test_recherche_blog(client):
     rep_vide = client.get("/blog?q=motcleinexistant123")
     assert rep_vide.status_code == 200
     assert "Aucun article" in rep_vide.get_data(as_text=True)
+
+import admin
+
+
+def test_anti_bruteforce_connexion(client):
+    admin._tentatives.clear()
+
+    # 5 tentatives échouées successives
+    for _ in range(5):
+        rep = client.post(
+            "/admin/connexion",
+            data={"identifiant": "admin", "mot_de_passe": "mauvais_mdp"},
+        )
+        assert rep.status_code in (200, 401)
+
+    # La 6e tentative doit être bloquée (HTTP 429)
+    rep_bloquee = client.post(
+        "/admin/connexion",
+        data={"identifiant": "admin", "mot_de_passe": "mauvais_mdp"},
+    )
+    assert rep_bloquee.status_code == 429
+    assert "Trop de tentatives" in rep_bloquee.get_data(as_text=True)
+
+    admin._tentatives.clear()

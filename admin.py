@@ -20,6 +20,7 @@ from werkzeug.security import check_password_hash
 
 import db
 from a_faire import AFaire
+import time
 
 admin = Blueprint("admin", __name__)
 
@@ -67,18 +68,55 @@ def verifier_admin(identifiant, mot_de_passe):
     return check_password_hash(ligne["mot_de_passe_hash"], mot_de_passe)
 
 
+
+MAX_TENTATIVES = 5
+DUREE_BLOCAGE = 300  # 5 minutes (en secondes)
+_tentatives = {}
+
+
+def est_bloque(ip):
+    """Renvoie True si l'IP est encore sous le coup d'un blocage temporaire."""
+    info = _tentatives.get(ip)
+    if not info:
+        return False
+    if info["bloque_jusqua"] > time.time():
+        return True
+    if info["bloque_jusqua"] > 0:
+        _tentatives.pop(ip, None)
+    return False
+
+
+def enregistrer_echec(ip):
+    """Incrémente les échecs pour cette IP et active le blocage à partir de 5."""
+    info = _tentatives.setdefault(ip, {"nb": 0, "bloque_jusqua": 0})
+    info["nb"] += 1
+    if info["nb"] >= MAX_TENTATIVES:
+        info["bloque_jusqua"] = time.time() + DUREE_BLOCAGE
+
+
+def reinitialiser_tentatives(ip):
+    """Remet le compteur à zéro après une connexion réussie."""
+    _tentatives.pop(ip, None)
+
 @admin.route("/connexion", methods=["GET", "POST"])
 def connexion():
     if request.method == "POST":
+        ip = request.remote_addr or "127.0.0.1"
+        if est_bloque(ip):
+            flash("Trop de tentatives échouées. Réessayez dans 5 minutes.", "erreur")
+            return render_template("admin/connexion.html"), 429
+
         identifiant = request.form.get("identifiant", "")
         mot_de_passe = request.form.get("mot_de_passe", "")
         if verifier_admin(identifiant, mot_de_passe):
+            reinitialiser_tentatives(ip)
             session["admin"] = identifiant
             flash("Bienvenue !", "succes")
             suivant = request.args.get("suivant")
             if suivant and suivant.startswith("/admin/"):
                 return redirect(suivant)
             return redirect(url_for("admin.tableau"))
+        enregistrer_echec(ip)
         flash("Identifiant ou mot de passe incorrect.", "erreur")
         return render_template("admin/connexion.html"), 401
     return render_template("admin/connexion.html")
@@ -280,7 +318,9 @@ def modifier_projet(id_projet):
 @admin.route("/projets/<int:id_projet>/supprimer", methods=["POST"])
 @login_requis
 def supprimer_projet(id_projet):
-    if not db.supprimer_projet(id_projet):
+    projet = db.projet_par_id(id_projet)
+    if projet is None:
         abort(404)
+    db.supprimer_projet(id_projet)
     flash("Projet supprimé.", "succes")
     return redirect(url_for("admin.projets"))
