@@ -1,0 +1,53 @@
+{#- Variables attendues : projet (ou None), valeurs, erreurs -#}
+{% extends "base.html" %}
+{% block titre %}{{ "Modifier le projet" if projet else "Nouveau projet" }}{% endblock %}
+{% block contenu %}
+<h1>{{ "Modifier le projet" if projet else "Nouveau projet" }}</h1>
+
+<form method="post">
+  <p>
+    <label for="titre">Titre</label><br>
+    <input type="text" id="titre" name="titre" value="{{ valeurs.get('titre', '') }}">
+    {% if erreurs.titre %}<br><span class="erreur">{{ erreurs.titre }}</span>{% endif %}
+  </p>
+
+  <p>
+    <label for="date">Date (AAAA-MM)</label><br>
+    <input type="text" id="date" name="date" placeholder="2026-12" value="{{ valeurs.get('date', '') }}">
+    {% if erreurs.date %}<br><span class="erreur">{{ erreurs.date }}</span>{% endif %}
+  </p>
+
+  <p>
+    <label for="technologies">Technologies (séparées par des virgules)</label><br>
+    <input type="text" id="technologies" name="technologies" placeholder="Python, Flask, SQLite" value="{{ valeurs.get('technologies', '') }}">
+    {% if erreurs.technologies %}<br><span class="erreur">{{ erreurs.technologies }}</span>{% endif %}
+  </p>
+
+  <p>
+    <label for="resume">Résumé</label><br>
+    <textarea id="resume" name="resume" rows="2">{{ valeurs.get('resume', '') }}</textarea>
+    {% if erreurs.resume %}<br><span class="erreur">{{ erreurs.resume }}</span>{% endif %}
+  </p>
+
+  <p>
+    <label for="description">Description</label><br>
+    <textarea id="description" name="description" rows="6">{{ valeurs.get('description', '') }}</textarea>
+    {% if erreurs.description %}<br><span class="erreur">{{ erreurs.description }}</span>{% endif %}
+  </p>
+
+  <p>
+    <label for="lien_code">Lien vers le code (optionnel)</label><br>
+    <input type="url" id="lien_code" name="lien_code" value="{{ valeurs.get('lien_code') or '' }}">
+  </p>
+
+  <p>
+    <label for="lien_demo">Lien vers une démo (optionnel)</label><br>
+    <input type="url" id="lien_demo" name="lien_demo" value="{{ valeurs.get('lien_demo') or '' }}">
+  </p>
+
+  <p>
+    <button class="bouton" type="submit">Enregistrer</button>
+    <a href="{{ url_for('admin.projets') }}">Annuler</a>
+  </p>
+</form>
+{% endblock %}

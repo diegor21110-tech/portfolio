@@ -253,3 +253,77 @@ def marquer_lu(id_message):
 
 def compter_messages_non_lus():
     return requete("SELECT COUNT(*) AS n FROM messages WHERE lu = 0", une=True)["n"]
+
+def slug_disponible_projet(titre, id_exclu=None):
+    """Renvoie un slug unique pour un projet (ajoute -2, -3... si déjà pris)."""
+    base = slugifier(titre) or "projet"
+    slug = base
+    compteur = 2
+    while True:
+        if id_exclu is None:
+            existant = requete("SELECT id FROM projets WHERE slug = ?", (slug,), une=True)
+        else:
+            existant = requete(
+                "SELECT id FROM projets WHERE slug = ? AND id != ?",
+                (slug, id_exclu),
+                une=True,
+            )
+        if existant is None:
+            return slug
+        slug = f"{base}-{compteur}"
+        compteur += 1
+
+
+def projet_par_id(id_projet):
+    """Renvoie un projet par son id (dict avec technologies en texte) ou None."""
+    return requete("SELECT * FROM projets WHERE id = ?", (id_projet,), une=True)
+
+
+def creer_projet(titre, resume, description, technologies, lien_code, lien_demo, date):
+    """Ajoute un nouveau projet en base et renvoie son identifiant."""
+    slug = slug_disponible_projet(titre)
+    curseur = executer(
+        """INSERT INTO projets
+           (titre, slug, resume, description, technologies, lien_code, lien_demo, date)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+        (
+            titre,
+            slug,
+            resume,
+            description,
+            technologies,
+            lien_code or None,
+            lien_demo or None,
+            date,
+        ),
+    )
+    return curseur.lastrowid
+
+
+def modifier_projet(id_projet, titre, resume, description, technologies, lien_code, lien_demo, date):
+    """Modifie un projet existant et renvoie True si une ligne a été mise à jour."""
+    slug = slug_disponible_projet(titre, id_exclu=id_projet)
+    curseur = executer(
+        """UPDATE projets
+           SET titre = ?, slug = ?, resume = ?, description = ?,
+               technologies = ?, lien_code = ?, lien_demo = ?, date = ?
+           WHERE id = ?""",
+        (
+            titre,
+            slug,
+            resume,
+            description,
+            technologies,
+            lien_code or None,
+            lien_demo or None,
+            date,
+            id_projet,
+        ),
+    )
+    return curseur.rowcount > 0
+
+
+def supprimer_projet(id_projet):
+    """Supprime un projet par son id et renvoie True s'il existait."""
+    curseur = executer("DELETE FROM projets WHERE id = ?", (id_projet,))
+    return curseur.rowcount > 0

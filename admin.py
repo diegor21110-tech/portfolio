@@ -192,3 +192,95 @@ def message_lu(id_message):
     if not db.marquer_lu(id_message):
         abort(404)
     return redirect(url_for("admin.messages"))
+
+def lire_formulaire_projet(formulaire):
+    """Lit et valide le formulaire projet. Renvoie (valeurs, erreurs)."""
+    valeurs = {
+        "titre": formulaire.get("titre", "").strip(),
+        "resume": formulaire.get("resume", "").strip(),
+        "description": formulaire.get("description", "").strip(),
+        "technologies": formulaire.get("technologies", "").strip(),
+        "lien_code": formulaire.get("lien_code", "").strip(),
+        "lien_demo": formulaire.get("lien_demo", "").strip(),
+        "date": formulaire.get("date", "").strip(),
+    }
+    erreurs = {}
+    if not valeurs["titre"]:
+        erreurs["titre"] = "Le titre est obligatoire."
+    if not valeurs["resume"]:
+        erreurs["resume"] = "Le résumé est obligatoire."
+    if not valeurs["description"]:
+        erreurs["description"] = "La description est obligatoire."
+    if not valeurs["technologies"]:
+        erreurs["technologies"] = "Indiquez au moins une technologie (ex. Python, Flask)."
+    if not valeurs["date"]:
+        erreurs["date"] = "La date est obligatoire (format AAAA-MM)."
+    return valeurs, erreurs
+
+
+@admin.route("/projets")
+@login_requis
+def projets():
+    liste_projets = db.lister_projets()
+    return render_template("admin/projets.html", projets=liste_projets)
+
+
+@admin.route("/projets/nouveau", methods=["GET", "POST"])
+@login_requis
+def nouveau_projet():
+    if request.method == "POST":
+        valeurs, erreurs = lire_formulaire_projet(request.form)
+        if erreurs:
+            return render_template(
+                "admin/projet_form.html",
+                projet=None,
+                valeurs=valeurs,
+                erreurs=erreurs,
+            ), 400
+        db.creer_projet(**valeurs)
+        flash("Projet ajouté.", "succes")
+        return redirect(url_for("admin.projets"))
+
+    return render_template(
+        "admin/projet_form.html",
+        projet=None,
+        valeurs={},
+        erreurs={},
+    )
+
+
+@admin.route("/projets/<int:id_projet>/modifier", methods=["GET", "POST"])
+@login_requis
+def modifier_projet(id_projet):
+    projet = db.projet_par_id(id_projet)
+    if projet is None:
+        abort(404)
+
+    if request.method == "POST":
+        valeurs, erreurs = lire_formulaire_projet(request.form)
+        if erreurs:
+            return render_template(
+                "admin/projet_form.html",
+                projet=projet,
+                valeurs=valeurs,
+                erreurs=erreurs,
+            ), 400
+        db.modifier_projet(id_projet, **valeurs)
+        flash("Projet modifié.", "succes")
+        return redirect(url_for("admin.projets"))
+
+    return render_template(
+        "admin/projet_form.html",
+        projet=projet,
+        valeurs=projet,
+        erreurs={},
+    )
+
+
+@admin.route("/projets/<int:id_projet>/supprimer", methods=["POST"])
+@login_requis
+def supprimer_projet(id_projet):
+    if not db.supprimer_projet(id_projet):
+        abort(404)
+    flash("Projet supprimé.", "succes")
+    return redirect(url_for("admin.projets"))
