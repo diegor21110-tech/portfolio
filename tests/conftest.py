@@ -142,7 +142,7 @@ def pytest_terminal_summary(terminalreporter):
     if not _bilan:
         return
     noms = {"1": "outils", "2": "base de données", "3": "pages publiques",
-            "4": "contact", "5": "administration", "6": "API JSON"}
+            "4": "contact", "5": "administration", "6": "API JSON", "7": "extensions"}
     ecrire = terminalreporter.write_line
     ecrire("")
     ecrire("Bilan par étape                réussis   à faire   échecs")

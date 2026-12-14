@@ -22,7 +22,7 @@ PROFIL = {
     "bio": "Je suis en 3eme année d'ecole d'ingénieur à l'INSA Strasbourg et je suis à la recherche d'un stage pour les grandes vacances",
     "email": "diegor21110@gmail.com",
     "ville": "Strasbourg et Dijon",
-    "github": "https://github.com/exemple",
+    "github": "https://github.com/diegor21110-tech/portfolio",
     "linkedin": None,
 }
 
