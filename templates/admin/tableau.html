@@ -8,7 +8,8 @@
   <a class="carte chiffre" href="{{ url_for('admin.articles') }}"><strong>{{ nb_brouillons }}</strong> brouillon{{ "s" if nb_brouillons > 1 }}</a>
   <a class="carte chiffre" href="{{ url_for('admin.messages') }}"><strong>{{ nb_non_lus }}</strong> message{{ "s" if nb_non_lus > 1 }} non lu{{ "s" if nb_non_lus > 1 }}</a>
 </div>
-<p><a class="bouton" href="{{ url_for('admin.nouvel_article') }}">Écrire un article</a></p>
+<p>
+  <a class="bouton" href="{{ url_for('admin.nouvel_article') }}">Écrire un article</a>
+  <a class="bouton" href="{{ url_for('admin.projets') }}">Gérer les projets</a>
+</p>
 {% endblock %}
-
-<a class="bouton" href="{{ url_for('admin.projets') }}">Gérer les projets</a>
